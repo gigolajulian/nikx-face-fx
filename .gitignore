@@ -1,0 +1,11 @@
+# Local agent/editor config
+.claude/
+
+# OS cruft
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Captures produced while running the app
+nikx-*.png
+nikx-*.webm

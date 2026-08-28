@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIKXDESIGNS — face fx</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="delivery.css">
+</head>
+<body>
+
+<div id="app">
+  <main id="stage">
+    <canvas id="out"></canvas>
+
+    <div id="overlay">
+      <div id="hud">
+        <span id="fps">— fps</span>
+        <span id="faceCount">0 faces</span>
+        <span id="res">—</span>
+        <span id="palmHud" class="hidden">L — R —</span>
+        <span id="swipeHud" class="hidden">SWIPE</span>
+      </div>
+      <div id="recDot" class="hidden">REC 00:00</div>
+      <div id="shutter" class="hidden"></div>
+
+      <!-- Visitor-facing gesture guide. Overlaid on the video, because nobody
+           at a booth reads the side panel. -->
+      <div id="guide">
+        <h3>GESTURES</h3>
+        <ul>
+          <li><span class="gIcon">✋</span><b>Raise a hand</b><i>Move it up and down to change the effect</i></li>
+          <li><span class="gIcon">👉</span><b>Swipe left / right</b><i>Switch to the previous or next effect</i></li>
+          <li><span class="gIcon">🫰</span><b>Snap your fingers</b><i>Take a photo</i></li>
+        </ul>
+        <button id="guideClose">GOT IT</button>
+      </div>
+      <button id="guideOpen" title="Show gesture guide">?</button>
+    </div>
+
+    <div id="gate">
+      <h1>NIKXDESIGNS <em>face fx</em></h1>
+      <p id="gateMsg">Camera access required.</p>
+      <button id="startBtn">ENABLE CAMERA</button>
+      <p id="gateHint">Nothing leaves this machine. All processing is local.</p>
+    </div>
+  </main>
+
+  <aside id="panel">
+    <header id="brand"><span class="mark">NIKXDESIGNS</span><span class="sub">face fx</span></header>
+
+    <section class="block">
+      <h2>Effect</h2>
+      <div id="fxList"></div>
+      <p id="fxDesc"></p>
+    </section>
+
+    <section class="block">
+      <h2>Parameters</h2>
+      <div id="params"></div>
+    </section>
+
+    <section class="block">
+      <h2>Hand control</h2>
+      <label class="row"><input type="checkbox" id="palmOn" checked><span>Raise a hand to drive a parameter</span></label>
+      <label class="row"><input type="checkbox" id="swipeOn" checked><span>Swipe left / right to change effect</span></label>
+      <label class="row"><input type="checkbox" id="snapOn"><span>Snap fingers to capture <em>(mic)</em></span></label>
+      <p id="snapNote"></p>
+      <button id="recalBtn" class="act">RECALIBRATE ROOM</button>
+      <p id="recalNote"></p>
+      <label class="ctl"><span class="ctlName">Hand sens</span><input type="range" id="palmSens"><span class="ctlVal" id="palmSensVal">0.30</span></label>
+      <label class="ctl"><span class="ctlName">Left</span><select id="leftSel" data-def="a"></select></label>
+      <label class="ctl"><span class="ctlName">Right</span><select id="rightSel" data-def="b"></select></label>
+    </section>
+
+    <section class="block">
+      <h2>Capture</h2>
+      <label class="ctl"><span class="ctlName">Source</span><select id="camSel"></select></label>
+      <label class="ctl"><span class="ctlName">Res</span><select id="resSel"></select></label>
+      <label class="row"><input type="checkbox" id="mirrorChk" checked><span>Mirror</span></label>
+      <label class="row"><input type="checkbox" id="boxChk"><span>Show detection box</span></label>
+      <label class="ctl"><span class="ctlName">Sens</span><input type="range" id="sensRange"><span class="ctlVal" id="sensVal">42</span></label>
+    </section>
+
+    <section class="block">
+      <div id="actions">
+        <button id="snapBtn" class="act">SNAPSHOT</button>
+        <button id="recBtn" class="act">RECORD</button>
+        <button id="freezeBtn" class="act">FREEZE</button>
+        <button id="galBtn" class="act">GALLERY</button>
+        <button id="queueBtn" class="act">SENDS</button>
+      </div>
+    </section>
+
+    <footer id="keys">
+      <span><kbd>1</kbd>–<kbd>8</kbd> effect</span>
+      <span><kbd>space</kbd> snapshot</span>
+      <span><kbd>F</kbd> freeze</span>
+      <span><kbd>R</kbd> record</span>
+      <span><kbd>H</kbd> hide panel</span>
+      <span><kbd>G</kbd> gallery</span>
+    </footer>
+  </aside>
+</div>
+
+<!-- Mount points for the gallery and delivery modules; both build their own UI. -->
+<div id="galleryRoot"></div>
+<div id="deliveryRoot"></div>
+
+<!-- Load order matters: registry, then effect packs, then detector, then app. -->
+<script src="fx.js"></script>
+<script src="palm.js"></script>
+<script src="snap.js"></script>
+<script src="effects/pack1.js"></script>
+<script src="effects/pack2.js"></script>
+<script src="vendor/pico.js"></script>
+<script src="gallery.js"></script>
+<script src="delivery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

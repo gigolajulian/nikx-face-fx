@@ -1,0 +1,614 @@
+/* ============================================================
+   NIKX face fx — delivery module stylesheet
+   Video hand-off modal + pending-queue review.
+
+   Every selector is scoped under #deliveryRoot so nothing here
+   can leak into the host UI. Tokens come from style.css
+   (:root) — no second palette is defined in this file.
+
+   Sizing note: this runs on a touchscreen kiosk, so every hit
+   target is >= 44px tall and every text input is 16px so that
+   mobile Safari / Chrome do not zoom the viewport on focus.
+   ============================================================ */
+
+/* ---------- Scrim ---------- */
+
+#deliveryRoot .dlv-scrim {
+  position: fixed;
+  inset: 0;
+  /* Above the gallery overlay (800) and its lightbox (810): a recording can
+     finish while the gallery is open, and the delivery prompt must not be
+     buried behind it. */
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 9, 10, 0.88);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  overscroll-behavior: contain;
+  animation: dlvFade 130ms linear;
+}
+
+@keyframes dlvFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- Modal shell ---------- */
+
+#deliveryRoot .dlv-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100dvh - 32px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+#deliveryRoot .dlv-modal.wide { max-width: 640px; }
+
+#deliveryRoot .dlv-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+#deliveryRoot .dlv-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+#deliveryRoot .dlv-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+#deliveryRoot .dlv-headnote {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+#deliveryRoot .dlv-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#deliveryRoot .dlv-foot {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 6px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Clip preview ---------- */
+
+#deliveryRoot .dlv-preview {
+  margin: 0 0 14px;
+  background: #000;
+  border: 1px solid var(--line);
+}
+
+#deliveryRoot .dlv-preview video {
+  display: block;
+  width: 100%;
+  max-height: 30vh;
+  background: #000;
+}
+
+/* Shown instead of the <video> when the blob will not decode. */
+#deliveryRoot .dlv-nopreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  padding: 16px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+/* Facts strip: effect / duration / size / dimensions */
+#deliveryRoot .dlv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+#deliveryRoot .dlv-fact {
+  padding: 4px 8px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+#deliveryRoot .dlv-fact b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* ---------- Fields ---------- */
+
+#deliveryRoot .dlv-field { margin: 0 0 14px; }
+
+#deliveryRoot .dlv-field > label {
+  display: block;
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+#deliveryRoot input[type="email"],
+#deliveryRoot input[type="tel"] {
+  display: block;
+  width: 100%;
+  min-height: 46px;          /* kiosk touch target */
+  padding: 11px 12px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: 16px;           /* >=16px: stops mobile zoom-on-focus */
+  line-height: 1.3;
+  color: var(--text);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#deliveryRoot input[type="email"]::placeholder,
+#deliveryRoot input[type="tel"]::placeholder { color: #4d5359; }
+
+#deliveryRoot input[type="email"]:hover,
+#deliveryRoot input[type="tel"]:hover { border-color: #343a40; }
+
+#deliveryRoot input[type="email"]:focus,
+#deliveryRoot input[type="tel"]:focus {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+  border-color: var(--accent);
+}
+
+#deliveryRoot input[aria-invalid="true"] { border-color: var(--accent); }
+
+#deliveryRoot input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Inline per-field messages. The error sits next to its own input,
+   never in an alert(). */
+#deliveryRoot .dlv-err {
+  display: none;
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+#deliveryRoot .dlv-err.on { display: block; }
+
+#deliveryRoot .dlv-hint {
+  display: none;
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+#deliveryRoot .dlv-hint.on { display: block; }
+
+#deliveryRoot .dlv-note {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+#deliveryRoot .dlv-note.warn { color: var(--accent); }
+
+/* ---------- Consent ---------- */
+
+#deliveryRoot .dlv-consent {
+  margin: 0 0 4px;
+  padding: 12px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+}
+
+#deliveryRoot .dlv-consent.bad { border-color: var(--accent); }
+
+#deliveryRoot .dlv-consentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+#deliveryRoot .dlv-consentRow input[type="checkbox"] {
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+#deliveryRoot .dlv-consentRow input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Tick drawn from two borders — no image asset needed. */
+#deliveryRoot .dlv-consentRow input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 2px;
+  width: 5px;
+  height: 11px;
+  border: solid #0b0b0b;
+  border-width: 0 2px 2px 0;
+  transform: rotate(43deg);
+}
+
+#deliveryRoot .dlv-consentRow input[type="checkbox"]:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#deliveryRoot .dlv-consentRow span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+#deliveryRoot .dlv-privacy {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+}
+
+/* ---------- Buttons ---------- */
+
+#deliveryRoot .dlv-btn {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 13px 14px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 120ms linear, border-color 120ms linear,
+              background 120ms linear;
+}
+
+#deliveryRoot .dlv-btn:hover {
+  color: var(--text);
+  border-color: #343a40;
+}
+
+#deliveryRoot .dlv-btn:active { background: var(--raise); }
+#deliveryRoot .dlv-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+/* Accent is reserved for the primary action and for errors. */
+#deliveryRoot .dlv-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  color: #0b0b0b;
+}
+
+#deliveryRoot .dlv-btn.primary:hover {
+  background: #ff5b41;
+  border-color: #ff5b41;
+  color: #0b0b0b;
+}
+
+#deliveryRoot .dlv-btn.danger:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+#deliveryRoot .dlv-btn:disabled,
+#deliveryRoot .dlv-btn[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#deliveryRoot .dlv-btn:disabled:hover {
+  color: var(--dim);
+  border-color: var(--line);
+  background: transparent;
+}
+
+#deliveryRoot .dlv-btn.primary:disabled:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0b0b;
+}
+
+#deliveryRoot .dlv-btnRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* Small inline buttons used inside queue rows. */
+#deliveryRoot .dlv-mini {
+  min-height: 34px;
+  padding: 7px 10px;
+  width: auto;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 120ms linear, border-color 120ms linear;
+}
+
+#deliveryRoot .dlv-mini:hover { color: var(--accent); border-color: var(--accent); }
+#deliveryRoot .dlv-mini:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Status / progress block ---------- */
+
+#deliveryRoot .dlv-status {
+  margin: 0 0 14px;
+  padding: 12px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+}
+
+#deliveryRoot .dlv-status.busy   { border-left-color: var(--dim); }
+#deliveryRoot .dlv-status.ok     { border-left-color: #3f7d55; }
+#deliveryRoot .dlv-status.bad    { border-left-color: var(--accent); }
+#deliveryRoot .dlv-status.hold   { border-left-color: var(--accent); }
+
+#deliveryRoot .dlv-statusHead {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+#deliveryRoot .dlv-status.bad .dlv-statusHead,
+#deliveryRoot .dlv-status.hold .dlv-statusHead { color: var(--accent); }
+
+#deliveryRoot .dlv-statusBody {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+#deliveryRoot .dlv-statusBody code {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  word-break: break-all;
+}
+
+/* Indeterminate bar — a sweeping hairline, no spinner glyphs. */
+#deliveryRoot .dlv-bar {
+  position: relative;
+  height: 2px;
+  margin: 10px 0 0;
+  background: var(--line);
+  overflow: hidden;
+}
+
+#deliveryRoot .dlv-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34%;
+  height: 100%;
+  background: var(--accent);
+  animation: dlvSweep 1.1s linear infinite;
+}
+
+@keyframes dlvSweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(340%); }
+}
+
+/* ---------- Queue list ---------- */
+
+#deliveryRoot .dlv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+#deliveryRoot .dlv-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+#deliveryRoot .dlv-itemMain { flex: 1 1 190px; min-width: 0; }
+
+#deliveryRoot .dlv-itemTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+#deliveryRoot .dlv-contact {
+  margin: 5px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+#deliveryRoot .dlv-why {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+#deliveryRoot .dlv-itemActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+/* Status pills */
+#deliveryRoot .dlv-pill {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+#deliveryRoot .dlv-pill.pending { color: var(--text); border-color: #343a40; }
+#deliveryRoot .dlv-pill.sending { color: var(--text); border-color: #343a40; }
+#deliveryRoot .dlv-pill.sent    { color: #6fae86; border-color: #34523f; }
+#deliveryRoot .dlv-pill.failed  { color: var(--accent); border-color: var(--accent); }
+#deliveryRoot .dlv-pill.expired { color: #565c62; }
+
+#deliveryRoot .dlv-empty {
+  padding: 26px 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+/* ---------- Inline confirm strip (replaces window.confirm) ---------- */
+
+#deliveryRoot .dlv-confirm {
+  display: none;
+  margin: 0 0 6px;
+  padding: 12px;
+  background: var(--raise);
+  border: 1px solid var(--accent);
+}
+
+#deliveryRoot .dlv-confirm.on { display: block; }
+
+#deliveryRoot .dlv-confirmMsg {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* Screen-reader-only live region for status announcements. */
+#deliveryRoot .dlv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #deliveryRoot .dlv-scrim { animation: none; }
+  #deliveryRoot .dlv-bar::after { animation: none; width: 100%; opacity: 0.55; }
+  #deliveryRoot * { transition-duration: 1ms !important; }
+}
+
+/* ---------- Short / narrow viewports ---------- */
+
+@media (max-height: 620px) {
+  #deliveryRoot .dlv-preview video { max-height: 22vh; }
+}
+
+@media (max-width: 520px) {
+  #deliveryRoot .dlv-scrim { padding: 0; align-items: stretch; }
+
+  #deliveryRoot .dlv-modal {
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+  }
+
+  #deliveryRoot .dlv-btnRow { grid-template-columns: 1fr; }
+}
