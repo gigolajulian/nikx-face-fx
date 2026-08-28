@@ -1,0 +1,6 @@
+# Normalise text, but never touch the detector cascade: it is a binary blob
+# and any line-ending conversion silently corrupts face detection.
+* text=auto
+vendor/facefinder binary
+*.png binary
+*.webm binary
